@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Simple Calculator</title>
+
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: Arial, sans-serif;
+      background: #eef2f7;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+    .calc {
+      background: #fff;
+      padding: 20px;
+      border-radius: 12px;
+      width: 300px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+    }
+    .display {
+      background: #f3f5f9;
+      padding: 15px;
+      font-size: 20px;
+      text-align: right;
+      border-radius: 8px;
+      margin-bottom: 12px;
+    }
+    .buttons {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+    button {
+      padding: 14px;
+      font-size: 18px;
+      border-radius: 8px;
+      border: 1px solid #d7dce3;
+      background: #fff;
+      cursor: pointer;
+    }
+    button.equals {
+      background: #0b72ff;
+      color: white;
+      grid-column: span 2;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="calc">
+    <div class="display" id="display">0</div>
+
+    <div class="buttons">
+      <button data-act="clear">C</button>
+      <button data-act="back">←</button>
+      <button data-op="/">/</button>
+
+      <button>7</button><button>8</button><button>9</button><button data-op="*">*</button>
+      <button>4</button><button>5</button><button>6</button><button data-op="-">-</button>
+      <button>1</button><button>2</button><button>3</button><button data-op="+">+</button>
+
+      <button>.</button>
+      <button>0</button>
+      <button class="equals" data-act="eq">=</button>
+    </div>
+  </div>
+
+  <script>
+    const display = document.getElementById('display');
+
+    let current = "";
+    let previous = "";
+    let operation = null;
+
+    function update() {
+      display.textContent = current || previous || "0";
+    }
+
+    function addNum(n) {
+      if (n === "." && current.includes(".")) return;
+      current += n;
+      update();
+    }
+
+    function chooseOp(op) {
+      if (current === "" && previous === "") return;
+      if (previous !== "" && current !== "") compute();
+      operation = op;
+      previous = current || previous;
+      current = "";
+      update();
+    }
+
+    function compute() {
+      const a = parseFloat(previous);
+      const b = parseFloat(current);
+      if (isNaN(a) || isNaN(b)) return;
+
+      let result = 0;
+      switch (operation) {
+        case "+": result = a + b; break;
+        case "-": result = a - b; break;
+        case "*": result = a * b; break;
+        case "/": result = b === 0 ? "Error" : a / b; break;
+      }
+      current = String(result);
+      previous = "";
+      operation = null;
+      update();
+    }
+
+    document.querySelector(".buttons").addEventListener("click", (e) => {
+      const btn = e.target;
+      if (!btn.matches("button")) return;
+
+      const op = btn.dataset.op;
+      const act = btn.dataset.act;
+      const value = btn.textContent;
+
+      if (act === "clear") {
+        current = ""; previous = ""; operation = null; update();
+        return;
+      }
+      if (act === "back") {
+        current = current.slice(0, -1);
+        update();
+        return;
+      }
+      if (act === "eq") {
+        compute();
+        return;
+      }
+
+      if (op) {
+        chooseOp(op);
+        return;
+      }
+
+      addNum(value);
+    });
+
+    update();
+  </script>
+
+</body>
+</html>
